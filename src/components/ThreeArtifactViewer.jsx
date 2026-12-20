@@ -170,7 +170,7 @@ export default function ThreeArtifactViewer({ artifact }) {
     <div className="three-viewer-wrapper">
       <div className="three-hud-top">
         <div className="hud-badge">
-          <span className="dot-live" /> Model 3D Three.js • {artifact.id}
+          <span className="dot-live" /> Model 3D Three.js • {artifact.id} • {artifact.code}
         </div>
 
         <div className="hud-controls">

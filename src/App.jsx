@@ -16,6 +16,13 @@ export default function App() {
     return ARTIFACTS.filter((a) => a.category === category);
   }, [category]);
 
+  const categoryCounts = useMemo(() => {
+    return ARTIFACTS.reduce((acc, item) => {
+      acc[item.category] = (acc[item.category] || 0) + 1;
+      return acc;
+    }, {});
+  }, []);
+
   const activeArtifact = useMemo(() => {
     return ARTIFACTS.find((a) => a.id === selectedId) || ARTIFACTS[0];
   }, [selectedId]);
@@ -83,28 +90,35 @@ export default function App() {
             className={`pill ${category === 'fotografi' ? 'active' : ''}`}
             onClick={() => selectCategory('fotografi')}
           >
-            Fotografi (2)
+            Fotografi ({categoryCounts.fotografi || 0})
           </button>
           <button
             type="button"
             className={`pill ${category === 'tekstil' ? 'active' : ''}`}
             onClick={() => selectCategory('tekstil')}
           >
-            Tekstil &amp; Busana (3)
+            Tekstil &amp; Busana ({categoryCounts.tekstil || 0})
           </button>
           <button
             type="button"
             className={`pill ${category === 'dokumen' ? 'active' : ''}`}
             onClick={() => selectCategory('dokumen')}
           >
-            Dokumen &amp; Kad (1)
+            Dokumen &amp; Kad ({categoryCounts.dokumen || 0})
           </button>
           <button
             type="button"
             className={`pill ${category === 'logam' ? 'active' : ''}`}
             onClick={() => selectCategory('logam')}
           >
-            Logam &amp; Upacara (1)
+            Logam &amp; Upacara ({categoryCounts.logam || 0})
+          </button>
+          <button
+            type="button"
+            className={`pill ${category === 'batu' ? 'active' : ''}`}
+            onClick={() => selectCategory('batu')}
+          >
+            Batu &amp; Ritual ({categoryCounts.batu || 0})
           </button>
         </div>
       </div>
@@ -134,6 +148,7 @@ export default function App() {
                     </div>
                     <div className="rail-meta">
                       <span className="rail-id">{item.id}</span>
+                      <span className="rail-code">{item.code}</span>
                       <span className="rail-name">{item.shortName}</span>
                     </div>
                   </button>
@@ -148,6 +163,7 @@ export default function App() {
               <div className="dossier-badges">
                 <span className="badge-cat">{activeArtifact.categoryLabel}</span>
                 <span className="badge-id">{activeArtifact.id}</span>
+                <span className="badge-code">{activeArtifact.code}</span>
               </div>
               <h2 className="dossier-title">{activeArtifact.name}</h2>
               <p className="dossier-subtitle">{activeArtifact.subtitle}</p>
@@ -239,7 +255,7 @@ export default function App() {
               <div>
                 <h2>Tayangan Dokumentari Artifak (Remotion Player)</h2>
                 <p>
-                  Komposisi video interaktif merangkumi kesemua 7 artifak, nama rasmi, kerosakan,
+                  Komposisi video interaktif merangkumi kesemua {ARTIFACTS.length} artifak, nama rasmi, kerosakan,
                   dan langkah konservasi.
                 </p>
               </div>
@@ -273,7 +289,7 @@ export default function App() {
               ✕
             </button>
             <div className="lightbox-caption">
-              <strong>{activeArtifact.name}</strong> — {inspectMedia.label}
+              <strong>{activeArtifact.name}</strong> ({activeArtifact.code}) — {inspectMedia.label}
             </div>
             {inspectMedia.type === 'video' ? (
               <video src={encodeURI(inspectMedia.src)} controls autoPlay playsInline />

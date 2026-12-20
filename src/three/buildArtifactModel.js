@@ -448,6 +448,123 @@ async function buildAarthiPlateModel(artifact, loader, renderer) {
   return { group };
 }
 
+async function buildMuseumDisplayModel(artifact, loader, renderer) {
+  const group = new THREE.Group();
+  const [tex, detailTex] = await Promise.all([
+    loadTexture(loader, artifact.primaryTexture, renderer),
+    artifact.detailTexture ? loadTexture(loader, artifact.detailTexture, renderer) : Promise.resolve(null)
+  ]);
+
+  const img = tex?.image;
+  const aspect = img && img.height ? img.width / img.height : 0.75;
+
+  const maxH = 2.45;
+  const maxW = 2.55;
+  let photoH = maxH;
+  let photoW = photoH * aspect;
+  if (photoW > maxW) {
+    photoW = maxW;
+    photoH = photoW / aspect;
+  }
+
+  // Primary untouched 2D image
+  const photoMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(photoW, photoH),
+    new THREE.MeshStandardMaterial({
+      map: tex,
+      roughness: 0.45,
+      metalness: 0.02
+    })
+  );
+  photoMesh.position.z = 0.055;
+  photoMesh.castShadow = true;
+
+  // Cream acid-free matboard
+  const matW = photoW + 0.28;
+  const matH = photoH + 0.28;
+  const matMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(matW, matH, 0.04),
+    new THREE.MeshStandardMaterial({ color: 0xf1e8d8, roughness: 0.85 })
+  );
+  matMesh.position.z = 0.025;
+
+  // Brass inner trim
+  const trim = new THREE.Mesh(
+    new THREE.BoxGeometry(matW + 0.05, matH + 0.05, 0.06),
+    createBrassMaterial(0.3, 0.88)
+  );
+  trim.position.z = 0.01;
+
+  // Outer teak wood museum frame
+  const frameW = matW + 0.22;
+  const frameH = matH + 0.22;
+  const frameMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(frameW, frameH, 0.1),
+    createWoodMaterial()
+  );
+  frameMesh.position.z = -0.02;
+  frameMesh.castShadow = true;
+
+  // Protective glass subtle sheen
+  const glass = new THREE.Mesh(
+    new THREE.PlaneGeometry(matW, matH),
+    new THREE.MeshPhysicalMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.08,
+      roughness: 0.08,
+      metalness: 0.0,
+      reflectivity: 0.9
+    })
+  );
+  glass.position.z = 0.068;
+
+  // Rear brass easel stand
+  const stand = new THREE.Mesh(
+    new THREE.BoxGeometry(0.18, 1.8, 0.06),
+    createBrassMaterial(0.4, 0.75)
+  );
+  stand.position.set(0, -0.35, -0.42);
+  stand.rotation.x = 0.38;
+
+  const frameAssembly = new THREE.Group();
+  frameAssembly.add(frameMesh, trim, matMesh, photoMesh, glass, stand);
+  frameAssembly.position.y = -0.05;
+  frameAssembly.rotation.x = -0.06;
+
+  // Optional secondary detail card floating angled beside the main frame (matching draped-textile style)
+  if (detailTex) {
+    const dImg = detailTex.image;
+    const dAspect = dImg && dImg.height ? dImg.width / dImg.height : 0.75;
+    const dMax = 0.9;
+    let dH = dMax;
+    let dW = dH * dAspect;
+    if (dW > dMax) {
+      dW = dMax;
+      dH = dW / dAspect;
+    }
+
+    const detailCard = new THREE.Mesh(
+      new THREE.BoxGeometry(dW, dH, 0.04),
+      [
+        createBrassMaterial(),
+        createBrassMaterial(),
+        createBrassMaterial(),
+        createBrassMaterial(),
+        new THREE.MeshStandardMaterial({ map: detailTex, roughness: 0.55 }),
+        createWoodMaterial()
+      ]
+    );
+    detailCard.position.set(frameW * 0.5 + dW * 0.5 + 0.22, -0.58, 0.24);
+    detailCard.rotation.y = -0.35;
+    detailCard.castShadow = true;
+    group.add(detailCard);
+  }
+
+  group.add(frameAssembly, createPedestal(1.55));
+  return { group };
+}
+
 export async function buildArtifactModel(artifact, renderer) {
   const loader = new THREE.TextureLoader();
 
@@ -462,6 +579,8 @@ export async function buildArtifactModel(artifact, renderer) {
       return buildWeddingCardModel(artifact, loader, renderer);
     case 'aarthi-plate':
       return buildAarthiPlateModel(artifact, loader, renderer);
+    case 'museum-display':
+      return buildMuseumDisplayModel(artifact, loader, renderer);
     default:
       return buildFramedPhotoModel(artifact, loader, renderer);
   }

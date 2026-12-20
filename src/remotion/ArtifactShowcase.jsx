@@ -82,7 +82,7 @@ function ArtifactSlide({ artifact, index }) {
             fontWeight: 700
           }}
         >
-          {artifact.id} • {artifact.categoryLabel} ({index + 1}/{ARTIFACTS.length})
+          {artifact.id} • {artifact.code} • {artifact.categoryLabel} ({index + 1}/{ARTIFACTS.length})
         </div>
 
         <h1

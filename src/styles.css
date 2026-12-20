@@ -356,7 +356,7 @@ body {
 
 .artifact-rail {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
   gap: 0.65rem;
 }
 
@@ -414,6 +414,15 @@ body {
   font-weight: 700;
 }
 
+.rail-code {
+  font-size: 0.62rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .rail-name {
   font-size: 0.76rem;
   font-weight: 600;
@@ -437,6 +446,7 @@ body {
 .dossier-badges {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.55rem;
   margin-bottom: 0.35rem;
 }
@@ -455,6 +465,17 @@ body {
   border-radius: 999px;
   border: 1px solid var(--border);
   color: var(--text-muted);
+}
+
+.badge-code {
+  font-size: 0.7rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  padding: 0.12rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(212, 168, 83, 0.14);
+  border: 1px solid var(--border-strong);
+  color: var(--gold-light);
+  font-weight: 600;
 }
 
 .dossier-title {
